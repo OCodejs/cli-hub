@@ -13,7 +13,7 @@ test("CLI Hub exposes an accessible GitHub login dialog", () => {
 });
 
 test("auth client uses credentialed HTTPS API requests and CSRF headers", () => {
-  assert.match(html, /https:\/\/auth\.ocodejs\.dev/);
+  assert.ok(html.includes('window.OCODE_AUTH_API||location.origin'));
   assert.match(html, /credentials:"include"/);
   assert.match(html, /X-Ocode-CSRF/);
   assert.match(html, /\/auth\/github/);
@@ -38,6 +38,26 @@ test("auth dialog keeps square-corner dark visual styling and mobile layout", ()
 
 test("inline application scripts remain syntactically valid", () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+    .map(match => match[1])
+    .filter(source => source.trim());
+  assert.ok(scripts.length > 0);
+  for (const source of scripts) assert.doesNotThrow(() => new Function(source));
+});
+
+
+test("standalone account page uses real GitHub OAuth and PAT routes, not demo providers", async () => {
+  const page = await readFile(new URL("../ocodejs-auth.html", import.meta.url), "utf8");
+  assert.ok(page.includes('location.assign(api+"/auth/github")'));
+  assert.match(page, /id="pat-form"/);
+  assert.match(page, /request\("\/auth\/pat"/);
+  assert.match(page, /request\("\/auth\/session"/);
+  assert.match(page, /request\("\/auth\/logout"/);
+  assert.match(page, /request\("\/auth\/disconnect"/);
+  assert.doesNotMatch(page, /demo only|Google OAuth|Sign up with Google|type="email"/i);
+  assert.match(page, /credentials:"include"/);
+  assert.match(page, /role="status" aria-live="polite"/);
+  assert.ok(page.includes("window.OCODE_AUTH_API||location.origin"));
+  const scripts = [...page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
   assert.ok(scripts.length > 0);
