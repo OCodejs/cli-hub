@@ -13,7 +13,7 @@ test("CLI Hub exposes an accessible GitHub login dialog", () => {
 });
 
 test("auth client uses credentialed HTTPS API requests and CSRF headers", () => {
-  assert.match(html, /window\\.OCODE_AUTH_API\\|\\|location\\.origin/);
+  assert.ok(html.includes('window.OCODE_AUTH_API||location.origin'));
   assert.match(html, /credentials:"include"/);
   assert.match(html, /X-Ocode-CSRF/);
   assert.match(html, /\/auth\/github/);
@@ -49,7 +49,6 @@ test("standalone account page uses real GitHub OAuth and PAT routes, not demo pr
   const page = await readFile(new URL("../ocodejs-auth.html", import.meta.url), "utf8");
   assert.ok(page.includes('location.assign(api+"/auth/github")'));
   assert.match(page, /id="pat-form"/);
-  assert.ok(page.includes('location.assign(api+"/auth/github")'));
   assert.match(page, /request\("\/auth\/pat"/);
   assert.match(page, /request\("\/auth\/session"/);
   assert.match(page, /request\("\/auth\/logout"/);
