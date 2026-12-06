@@ -1,7 +1,4 @@
-![image](https://github.com/user-attachments/assets/2d913c09-d73c-482c-9eca-5d842c61336c)
-
-           ❤️OCODEJS CLI HUB❤️
- # OCodeJS CLI Hub
+# OCodeJS CLI Hub
 
 Canonical repository: https://github.com/OCodejs/cli-hub
 
@@ -114,6 +111,6 @@ The Express/PostgreSQL implementation in `auth-server/` is retained as an option
 
 ## Public URL and hosting fallback
 
-The canonical fallback URL for this repository is **https://ocodejs.github.io/cli-hub/**, served by GitHub Pages. The deployment workflow runs after updates to `main`; its latest deployment completed successfully.
+The canonical fallback URL for this repository is **https://ocodejs.co/cli-hub/**, served by GitHub Pages. The deployment workflow runs after updates to `main`; its latest deployment completed successfully.
 
 The custom domain previously recorded in this repository conflicted with the OCodeJS domain allocation. This repository therefore does not claim or configure a custom domain. DNS records and other OCodeJS services remain untouched. Vercel is optional and is not required for the static CLI Hub site.
