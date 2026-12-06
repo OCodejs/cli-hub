@@ -43,3 +43,19 @@ test("inline application scripts remain syntactically valid", () => {
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
+
+
+test("standalone account page uses real GitHub OAuth and PAT routes, not demo providers", async () => {
+  const page = await readFile(new URL("../ocodejs-auth.html", import.meta.url), "utf8");
+  assert.match(page, /id="github-login"/);
+  assert.match(page, /id="pat-form"/);
+  assert.match(page, /request\("\/auth\/github"/);
+  assert.match(page, /request\("\/auth\/pat"/);
+  assert.match(page, /request\("\/auth\/session"/);
+  assert.match(page, /request\("\/auth\/logout"/);
+  assert.match(page, /request\("\/auth\/disconnect"/);
+  assert.doesNotMatch(page, /demo only|Google OAuth|Sign up with Google|type="email"/i);
+  assert.match(page, /credentials:"include"/);
+  assert.match(page, /role="status" aria-live="polite"/);
+  assert.match(page, /window\.OCODE_AUTH_API\|\|location\.origin/);
+});
