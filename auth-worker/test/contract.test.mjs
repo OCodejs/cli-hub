@@ -54,3 +54,12 @@ test("session lookup rejects expired rows and CSRF does not rotate on reads", ()
   assert.match(worker, /csrfForSession\(sessionId, env\)/);
   assert.match(worker, /UPDATE auth_sessions SET csrf_hash/);
 });
+
+
+test("OAuth callback returns to a configured same-origin account page", () => {
+  assert.match(worker, /function authReturnUrl\(env, result\)/);
+  assert.match(worker, /configuredPath\.startsWith\("\/"\)/);
+  assert.match(worker, /configuredPath\.startsWith\("\/\/"\)/);
+  assert.match(worker, /authReturnUrl\(env, "connected"\)/);
+  assert.match(worker, /authReturnUrl\(env, "cancelled"\)/);
+});
