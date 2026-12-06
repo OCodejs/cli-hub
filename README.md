@@ -103,13 +103,13 @@ The **Marketplace** page links to the official Visual Studio Code Marketplace, G
 
 ## GitHub Authentication
 
-The CLI Hub frontend has a GitHub login dialog supporting OAuth, PAT connection, session status, logout and credential disconnect. The default production API is `https://auth.ocodejs.dev`.
+The CLI Hub provides two GitHub account entry points: the account dialog in `index.html` and the standalone full-page experience in `ocodejs-auth.html`. Both support GitHub OAuth, Personal Access Token (PAT) connection, session status, logout and credential disconnect. The UI does not offer fake Google or email/password login flows.
 
-The recommended zero-cost deployment uses a **separate Cloudflare Worker + D1 database on the Free plan**, isolated from the existing `ocodejs-cli` static-assets Worker. The Worker source and D1 migration live in `auth-worker/`. It encrypts GitHub credentials with AES-GCM, hashes session/CSRF identifiers with HMAC, uses Secure HttpOnly cookies, exact-origin CORS, OAuth state validation and per-IP rate limits.
+Authentication is implemented by the Cloudflare Pages Function in `functions/[[path]].js`, which routes same-origin `/health`, `/auth/*` and `/api/*` requests to the shared module in `auth-worker/src/index.js`. Same-origin cookies keep the session first-party in mobile Safari. The Pages deployment requires a D1 binding named `DB`, plus encrypted `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY` values. GitHub OAuth additionally requires a dedicated GitHub OAuth App with the exact callback URL `https://<pages-host>/auth/github/callback` and the `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` secrets. The OAuth callback returns to `/ocodejs-auth.html` by default.
 
-The existing Express/PostgreSQL implementation in `auth-server/` is retained as an optional self-hosted alternative. The public frontend does not depend on it.
+GitHub Pages is static hosting and does not execute Cloudflare Pages Functions. The account page can be viewed there, but authentication endpoints are unavailable until the same source is deployed to Cloudflare Pages with the required bindings and secrets. PAT credentials are sent only over HTTPS, encrypted at rest with AES-GCM, and never stored in browser localStorage. Session/CSRF identifiers use HMAC-SHA256, cookies are Secure and HttpOnly, OAuth state is single-use, and auth endpoints are rate-limited.
 
-**Real login is not active until the separate Worker and D1 database are deployed, the `auth.ocodejs.dev` hostname is attached, and a dedicated GitHub OAuth App's client ID/secret are configured as Cloudflare Worker secrets.** PAT connection can be used after the Worker and its encryption/session secrets are configured. Never commit real credentials or put them in frontend code.
+The Express/PostgreSQL implementation in `auth-server/` is retained as an optional self-hosted alternative. Never commit OAuth secrets, session keys, encryption keys or PATs to source control.
 
 
 ## Public URL and hosting fallback
