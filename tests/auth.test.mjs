@@ -56,8 +56,8 @@ test("standalone account page uses real GitHub OAuth and PAT routes, not demo pr
   assert.doesNotMatch(page, /demo only|Google OAuth|Sign up with Google|type="email"/i);
   assert.match(page, /credentials:"include"/);
   assert.match(page, /role="status" aria-live="polite"/);
-  assert.match(page, /window\\.OCODE_AUTH_API\\|\\|location\\.origin/);
-  const scripts = [...page.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  assert.ok(page.includes("window.OCODE_AUTH_API||location.origin"));
+  const scripts = [...page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
   assert.ok(scripts.length > 0);
