@@ -112,6 +112,20 @@ function publicUser(row) {
   let scopes = []; try { scopes = JSON.parse(row.scopes || "[]"); } catch {}
   return { id: String(row.github_id), login: row.github_login, method: row.token_kind, scopes };
 }
+function authReturnUrl(env, result) {
+  const origin = new URL(env.APP_ORIGIN).origin;
+  const configuredPath = String(env.AUTH_RETURN_PATH || "/");
+  const safePath = configuredPath.startsWith("/") &&
+    !configuredPath.startsWith("//") &&
+    !configuredPath.includes("..") &&
+    !configuredPath.includes("?") &&
+    !configuredPath.includes("#")
+    ? configuredPath
+    : "/";
+  const target = new URL(safePath, origin);
+  target.searchParams.set("auth", result);
+  return target.toString();
+}
 async function githubProfile(token) {
   const result = await githubRequest("/user", token);
   const u = result.data;
@@ -139,7 +153,7 @@ async function handle(request, env) {
     const state = url.searchParams.get("state"), code = url.searchParams.get("code");
     const stateCookie = cookies(request)[STATE_COOKIE];
     const headers = new Headers({ "Set-Cookie": clearCookie(STATE_COOKIE, "/auth/github/callback"), "Cache-Control": "no-store" });
-    if (url.searchParams.has("error")) { headers.set("Location", env.APP_ORIGIN + "/?auth=cancelled"); return new Response(null, { status: 302, headers }); }
+    if (url.searchParams.has("error")) { headers.set("Location", authReturnUrl(env, "cancelled")); return new Response(null, { status: 302, headers }); }
     if (!code || !state || !stateCookie || state !== stateCookie) return new Response("OAuth state validation failed", { status: 400, headers });
     const valid = await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash=? AND expires_at>? RETURNING state_hash").bind(await sha256(state), Date.now()).first();
     if (!valid) return new Response("OAuth state expired or already used", { status: 400, headers });
@@ -151,7 +165,7 @@ async function handle(request, env) {
       await saveCredential(profile.user, payload.access_token, "oauth", profile.scopes, env);
       const session = await createSession(profile.user.id, env);
       headers.append("Set-Cookie", cookie(COOKIE, session.id, SESSION_TTL));
-      headers.set("Location", env.APP_ORIGIN + "/?auth=connected");
+      headers.set("Location", authReturnUrl(env, "connected"));
       return new Response(null, { status: 302, headers });
     } catch { return new Response("GitHub OAuth connection failed", { status: 502, headers }); }
   }
