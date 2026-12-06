@@ -114,7 +114,7 @@ function publicUser(row) {
 }
 function authReturnUrl(env, result) {
   const origin = new URL(env.APP_ORIGIN).origin;
-  const configuredPath = String(env.AUTH_RETURN_PATH || "/");
+  const configuredPath = String(env.AUTH_RETURN_PATH || "/ocodejs-auth.html");
   const safePath = configuredPath.startsWith("/") &&
     !configuredPath.startsWith("//") &&
     !configuredPath.includes("..") &&
