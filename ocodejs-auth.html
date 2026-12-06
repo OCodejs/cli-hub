@@ -1,169 +1,327 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OCodeJS — Auth</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#000; --fg:#f5f5f5; --muted:#8a8a8a; --line:#262626; --field:#0a0a0a; --hover:#141414;
-  --btn:#f5f5f5; --btn-fg:#000;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color-scheme:dark;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:border-box;border-radius:0!important}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:14px}
-body{display:flex;justify-content:center}
-.wrap{width:100%;max-width:420px;padding:24px 20px 40px}
-.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:13px}
-.back:hover{color:var(--fg)}
-.logo{display:flex;flex-direction:column;align-items:center;margin:40px 0 28px;gap:14px}
-.mark{width:56px;height:56px;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg)}
-.brand{font-weight:700;letter-spacing:.02em;font-size:15px}
-h1{font-size:22px;font-weight:700;text-align:center;margin:0 0 10px;letter-spacing:-.01em}
-.sub{text-align:center;color:var(--muted);margin:0 0 28px;font-size:13px}
-.sub a{color:var(--fg);font-weight:700;text-decoration:none;border-bottom:1px solid var(--fg)}
-.oauth{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:46px;margin-bottom:12px;
-  background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;font-weight:500;cursor:pointer}
-.oauth:hover{background:var(--hover);border-color:#3a3a3a}
-.or{display:flex;align-items:center;gap:14px;color:var(--muted);margin:22px 0}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-label{display:block;color:var(--muted);margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.field{margin-bottom:18px;position:relative}
-input[type=email],input[type=password],input[type=text]{width:100%;height:46px;padding:0 14px;background:var(--field);
-  color:var(--fg);border:1px solid var(--line);font:inherit;outline:none}
-input::placeholder{color:#555}
-input:focus{border-color:var(--fg)}
-.eye{position:absolute;right:1px;bottom:1px;width:44px;height:44px;background:none;border:0;color:var(--muted);cursor:pointer;display:grid;place-items:center}
-.eye:hover{color:var(--fg)}
-.check{display:flex;gap:12px;align-items:flex-start;color:var(--muted);margin:2px 0 22px;font-size:13px;line-height:1.5;cursor:pointer}
-.check input{appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border:1px solid #3a3a3a;background:var(--field);cursor:pointer;display:grid;place-items:center}
-.check input:checked{background:var(--fg);border-color:var(--fg)}
-.check input:checked::after{content:"";width:8px;height:4px;border-left:2px solid #000;border-bottom:2px solid #000;transform:rotate(-45deg) translate(1px,-1px)}
-.submit{width:100%;height:46px;background:var(--btn);color:var(--btn-fg);border:1px solid var(--btn);font:inherit;font-weight:700;cursor:pointer}
-.submit:disabled{background:var(--field);color:#555;border-color:var(--line);cursor:not-allowed}
-.submit:not(:disabled):hover{background:#fff}
-.legal{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:28px}
-.legal a{color:var(--muted);text-decoration:underline}
-.legal a:hover{color:var(--fg)}
-.msg{margin-top:16px;text-align:center;color:var(--muted);font-size:12px;min-height:16px}
-[hidden]{display:none!important}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Sign in — OCode.js CLI Hub</title>
+  <meta name="description" content="Securely connect your GitHub account to OCode.js CLI Hub.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#050505;--panel:#090909;--field:#0d0d0d;--fg:#f5f5f5;--muted:#858585;--line:#262626;--soft:#171717;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *,*::before,*::after{box-sizing:border-box;border-radius:0!important}
+    html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font:13px/1.6 var(--mono);-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    button,input{font:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f5f5f5;outline-offset:3px}
+    .shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    .topbar,.footer{width:min(100% - 48px,1180px);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .topbar{min-height:76px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #555;font-size:14px;font-weight:700;letter-spacing:-2px}
+    .brand-name{display:block;font-size:13px;font-weight:700;letter-spacing:.04em}
+    .brand-sub{display:block;margin-top:2px;color:var(--muted);font-size:9px;letter-spacing:.16em}
+    .back{color:#aaa;text-decoration:none;font-size:11px}
+    .back:hover{color:#fff}
+    .main{width:min(100% - 48px,1180px);margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.85fr);gap:clamp(40px,8vw,120px);align-items:center;padding:72px 0}
+    .intro{max-width:610px}
+    .eyebrow{display:flex;align-items:center;gap:10px;color:#aaa;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:24px;height:1px;background:#aaa}
+    h1{margin:28px 0 18px;font-size:clamp(34px,5.2vw,64px);line-height:1.05;letter-spacing:-.075em;font-weight:600}
+    h1 span{color:#777}
+    .lead{max-width:56ch;color:#aaa;font-size:13px;line-height:1.9}
+    .features{display:grid;gap:0;margin-top:42px;border-top:1px solid var(--line)}
+    .feature{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:17px 0;border-bottom:1px solid var(--line)}
+    .feature-icon{width:30px;height:30px;border:1px solid #333;display:grid;place-items:center;color:#ddd}
+    .feature strong{display:block;font-size:11px;font-weight:600}
+    .feature small{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.6}
+    .identity-note{display:flex;align-items:center;gap:9px;margin-top:30px;color:#777;font-size:9px;letter-spacing:.12em}
+    .live-dot{width:7px;height:7px;background:#bdbdbd;box-shadow:0 0 0 4px #222}
+    .card{width:100%;max-width:470px;justify-self:end;border:1px solid #343434;background:var(--panel);padding:clamp(22px,3vw,36px)}
+    .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .card-kicker{color:#999;font-size:9px;letter-spacing:.18em}
+    .secure{display:flex;align-items:center;gap:6px;color:#888;font-size:8px;letter-spacing:.1em}
+    .secure svg{width:13px;height:13px}
+    h2{margin:22px 0 7px;font-size:23px;line-height:1.25;letter-spacing:-.05em}
+    .card-copy{margin:0;color:#929292;font-size:11px;line-height:1.7}
+    .status{margin:22px 0 16px;padding:11px 12px;border:1px solid #343434;background:#0d0d0d;color:#aaa;font-size:10px;line-height:1.65}
+    .status[data-state=ready]{border-color:#555;color:#ddd}
+    .status[data-state=error]{border-color:#85524a;color:#ffc0b3}
+    .status[data-state=success]{border-color:#5b715e;color:#c4e6c9}
+    .button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;padding:0 15px;border:1px solid #f5f5f5;background:#f5f5f5;color:#050505;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+    .button:hover:not(:disabled){background:#ddd;border-color:#ddd}
+    .button:disabled{background:#111;border-color:#333;color:#666;cursor:not-allowed}
+    .button svg{width:17px;height:17px;flex:none}
+    .button-secondary{margin-top:10px;background:transparent;border-color:#333;color:#eee}
+    .button-secondary:hover:not(:disabled){background:#171717;border-color:#555;color:#fff}
+    .divider{display:flex;align-items:center;gap:12px;margin:23px 0;color:#777;font-size:8px;letter-spacing:.16em}
+    .divider::before,.divider::after{content:"";height:1px;flex:1;background:var(--line)}
+    .field-label{display:block;margin:0 0 8px;color:#aaa;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+    .token-input{width:100%;height:48px;padding:0 13px;border:1px solid #333;background:var(--field);color:#fff;font-size:11px;outline:none}
+    .token-input::placeholder{color:#555}
+    .token-input:focus{border-color:#aaa}
+    .pat-help{margin:11px 0 0;color:#777;font-size:9px;line-height:1.75}
+    .pat-help a,.security-link{color:#ccc;text-decoration:underline;text-underline-offset:3px}
+    .security{display:flex;gap:9px;align-items:flex-start;margin-top:20px;padding-top:17px;border-top:1px solid var(--line);color:#777;font-size:9px;line-height:1.75}
+    .security svg{width:14px;height:14px;flex:none;margin-top:1px;color:#aaa}
+    .connected{padding:16px;border:1px solid #383838;background:#101010}
+    .connected-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+    .connected-icon{width:30px;height:30px;border:1px solid #555;display:grid;place-items:center}
+    .connected-head strong,.connected-head small{display:block}
+    .connected-head strong{font-size:11px}
+    .connected-head small{margin-top:3px;color:#888;font-size:9px}
+    .user{display:flex;align-items:center;gap:12px;min-width:0}
+    .avatar{width:42px;height:42px;display:grid;place-items:center;border:1px solid #444;background:#191919;color:#eee;font-weight:700}
+    .user-meta{min-width:0;flex:1}
+    .user-meta strong,.user-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .user-meta strong{font-size:11px}
+    .user-meta small{margin-top:4px;color:#888;font-size:9px}
+    .pill{padding:4px 6px;border:1px solid #555;color:#ddd;font-size:8px;letter-spacing:.1em}
+    .connected-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+    .connected-actions .button{min-height:42px;font-size:9px}
+    .quiet{background:transparent;border-color:#333;color:#aaa}
+    .quiet:hover:not(:disabled){background:#191919;color:#fff}
+    .footer{min-height:64px;border-top:1px solid var(--line);color:#777;font-size:9px}
+    .footer-links{display:flex;gap:18px}
+    .footer a{color:#999;text-decoration:none}
+    .footer a:hover{color:#fff}
+    [hidden]{display:none!important}
+    @media(max-width:760px){
+      .topbar,.footer{width:calc(100% - 32px)}
+      .topbar{min-height:64px}
+      .brand-mark{width:34px;height:34px}
+      .main{width:100%;grid-template-columns:1fr;gap:28px;padding:36px 16px 42px;align-items:start}
+      .intro{max-width:none}
+      h1{margin:20px 0 12px;font-size:clamp(34px,10vw,48px)}
+      .lead{font-size:11px}
+      .features{margin-top:24px}
+      .feature{padding:12px 0}
+      .identity-note{margin-top:20px;font-size:8px}
+      .card{max-width:none;justify-self:stretch;padding:22px 18px}
+      .footer{min-height:58px;flex-wrap:wrap;padding:12px 0;gap:8px}
+      .footer-links{gap:12px}
+    }
+    @media(max-width:380px){
+      .topbar,.footer{width:calc(100% - 24px)}
+      .main{padding-inline:12px}
+      .back{font-size:10px}
+      .card{padding:20px 14px}
+      .connected-actions{grid-template-columns:1fr}
+      .pill{font-size:7px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <a class="back" href="#"><span>&lsaquo;</span> Home</a>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="OCode.js CLI Hub home">
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span><span class="brand-name">OCode.js</span><span class="brand-sub">CLI HUB / ACCOUNT</span></span>
+    </a>
+    <a class="back" href="./">← Back to CLI Hub</a>
+  </header>
 
-  <div class="logo">
-    <div class="mark" aria-hidden="true">
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#f5f5f5" stroke-width="2.5" stroke-linecap="square">
-        <rect x="6" y="6" width="22" height="22"/>
-        <path d="M13 13h8M13 17h8M13 21h4"/>
-      </svg>
-    </div>
-    <div class="brand">OCodeJS</div>
-  </div>
-
-  <!-- LOGIN -->
-  <section id="login">
-    <h1>Log in to OCodeJS</h1>
-    <p class="sub">Don’t have an account? <a href="#signup">Sign up</a>.</p>
-    <button class="oauth" type="button" data-p="Google">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v2.98h5.35c-.5 2.4-2.5 3.5-5.35 3.5a5.6 5.6 0 1 1 0-11.2c1.4 0 2.6.5 3.55 1.35l2.1-2.1A8.6 8.6 0 0 0 12 3.4a8.6 8.6 0 1 0 0 17.2c4.95 0 8.6-3.5 8.6-8.4 0-.4-.05-.75-.1-1.1z"/></svg>
-      Log in with Google
-    </button>
-    <button class="oauth" type="button" data-p="GitHub">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.38-3.88-1.38-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-      Log in with GitHub
-    </button>
-    <div class="or">or</div>
-    <form id="f-login" novalidate>
-      <div class="field">
-        <label for="l-email">Email</label>
-        <input id="l-email" type="email" placeholder="alan.turing@example.com" autocomplete="email">
+  <main class="main">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Developer identity / 01</div>
+      <h1 id="page-title">One account.<br><span>Every workflow.</span></h1>
+      <p class="lead">Kết nối GitHub để xác thực danh tính và truy cập repository trong OCode.js CLI Hub. Quyền truy cập được cấp bởi GitHub và có thể thu hồi bất cứ lúc nào.</p>
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">⌘</span>
+          <span><strong>GitHub workspace</strong><small>Kết nối tài khoản và xem repository được cấp quyền.</small></span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">◇</span>
+          <span><strong>Credentials protected</strong><small>Token được mã hóa ở backend; không ghi vào localStorage.</small></span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">↗</span>
+          <span><strong>One developer identity</strong><small>Một phiên đăng nhập cho các workflow trong CLI Hub.</small></span>
+        </div>
       </div>
-      <button class="submit" type="submit" disabled>Log In</button>
-    </form>
-    <p class="legal">By signing in, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
-  </section>
+      <div class="identity-note"><span class="live-dot" aria-hidden="true"></span> OCODE.JS IDENTITY SERVICES <span>·</span> ENCRYPTED SESSION</div>
+    </section>
 
-  <!-- SIGNUP -->
-  <section id="signup" hidden>
-    <h1>Create an OCodeJS account</h1>
-    <p class="sub">Already have an account? <a href="#login">Log in</a>.</p>
-    <button class="oauth" type="button" data-p="Google">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v2.98h5.35c-.5 2.4-2.5 3.5-5.35 3.5a5.6 5.6 0 1 1 0-11.2c1.4 0 2.6.5 3.55 1.35l2.1-2.1A8.6 8.6 0 0 0 12 3.4a8.6 8.6 0 1 0 0 17.2c4.95 0 8.6-3.5 8.6-8.4 0-.4-.05-.75-.1-1.1z"/></svg>
-      Sign up with Google
-    </button>
-    <button class="oauth" type="button" data-p="GitHub">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.38-3.88-1.38-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-      Sign up with GitHub
-    </button>
-    <div class="or">or</div>
-    <form id="f-signup" novalidate>
-      <div class="field">
-        <label for="s-email">Email</label>
-        <input id="s-email" type="email" placeholder="alan.turing@example.com" autocomplete="email">
+    <section class="card" aria-labelledby="auth-title">
+      <div class="card-top">
+        <span class="card-kicker">OCODE.JS ACCOUNT</span>
+        <span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg> SECURE CONNECTION</span>
       </div>
-      <div class="field">
-        <label for="s-pass">Password</label>
-        <input id="s-pass" type="password" placeholder="Min. 8 characters" autocomplete="new-password">
-        <button class="eye" type="button" aria-label="Show password" id="eye">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <h2 id="auth-title">Đăng nhập tài khoản</h2>
+      <p class="card-copy">Chọn phương thức kết nối. CLI Hub không yêu cầu mật khẩu GitHub.</p>
+      <div class="status" id="auth-status" role="status" aria-live="polite">Đang kiểm tra dịch vụ xác thực…</div>
+
+      <div id="login-options">
+        <button class="button" id="github-login" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-1.92c-3.1.67-3.76-1.34-3.76-1.34-.5-1.29-1.24-1.64-1.24-1.64-1.01-.69.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16.99 1.7 2.62 1.21 3.26.93.1-.72.39-1.21.7-1.49-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.62 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.24-5.1 5.51.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg>
+          Continue with GitHub
         </button>
-      </div>
-      <label class="check"><input type="checkbox"><span>Send me occasional updates, guides, and promotions.</span></label>
-      <button class="submit" type="submit" disabled>Create account</button>
-    </form>
-    <p class="legal">By signing up, you agree to our <a href="#">Terms</a>, <a href="#">Acceptable Use</a>, and <a href="#">Privacy Policy</a>.</p>
-  </section>
 
-  <div class="msg" id="msg" role="status"></div>
-</main>
+        <div class="divider">OR CONNECT WITH A TOKEN</div>
+        <form id="pat-form" novalidate>
+          <label class="field-label" for="pat-token">GitHub Personal Access Token</label>
+          <input class="token-input" id="pat-token" name="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" minlength="20" maxlength="500" required>
+          <button class="button button-secondary" id="pat-submit" type="submit" disabled>Connect account <span aria-hidden="true">→</span></button>
+          <p class="pat-help">Token chỉ được gửi qua HTTPS và mã hóa ở backend. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Manage GitHub tokens ↗</a></p>
+        </form>
+      </div>
+
+      <div class="connected" id="connected-panel" hidden>
+        <div class="connected-head"><span class="connected-icon" aria-hidden="true">✓</span><span><strong>Account connected</strong><small>Phiên GitHub đang hoạt động</small></span></div>
+        <div class="user">
+          <span class="avatar" id="user-avatar">GH</span>
+          <span class="user-meta"><strong id="user-name">GitHub user</strong><small id="user-url">Connected account</small></span>
+          <span class="pill">CONNECTED</span>
+        </div>
+        <div class="connected-actions">
+          <button class="button button-secondary" id="logout" type="button">Sign out</button>
+          <button class="button quiet" id="disconnect" type="button">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="security">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>HTTPONLY SESSION · CSRF PROTECTED · AES-256-GCM<br><a class="security-link" href="https://github.com/OCodejs/cli-hub#github-authentication" target="_blank" rel="noopener noreferrer">Read authentication security notes ↗</a></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 OCode.js · CLI Hub</span>
+    <span class="footer-links"><a href="./">Home</a><a href="https://github.com/OCodejs/cli-hub" target="_blank" rel="noopener noreferrer">Source</a><a href="https://github.com/OCodejs/cli-hub/issues" target="_blank" rel="noopener noreferrer">Support</a></span>
+  </footer>
+</div>
 
 <script>
 (function(){
-  var views=['login','signup'];
-  function route(){
-    var h=(location.hash||'#login').slice(1);
-    if(views.indexOf(h)<0) h='login';
-    views.forEach(function(v){document.getElementById(v).hidden=(v!==h)});
-    document.title=(h==='login'?'Log in':'Sign up')+' — OCodeJS';
-    document.getElementById('msg').textContent='';
-  }
-  window.addEventListener('hashchange',route); route();
+  "use strict";
+  var api=String(window.OCODE_AUTH_API||location.origin).replace(/\/+$/,"");
+  var statusEl=document.getElementById("auth-status");
+  var githubButton=document.getElementById("github-login");
+  var patButton=document.getElementById("pat-submit");
+  var loginOptions=document.getElementById("login-options");
+  var connectedPanel=document.getElementById("connected-panel");
+  var csrf="";
+  var connectedUser=null;
 
-  var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  function bind(formId,check){
-    var f=document.getElementById(formId), btn=f.querySelector('.submit');
-    function upd(){btn.disabled=!check(f)}
-    f.addEventListener('input',upd); upd();
-    f.addEventListener('submit',function(e){
-      e.preventDefault(); if(btn.disabled) return;
-      document.getElementById('msg').textContent='> demo only — connect your auth backend here.';
-    });
+  function setStatus(message,state){
+    statusEl.textContent=message;
+    statusEl.dataset.state=state||"";
   }
-  bind('f-login',function(f){return emailRe.test(f.querySelector('input[type=email]').value.trim())});
-  bind('f-signup',function(f){
-    return emailRe.test(f.querySelector('input[type=email]').value.trim()) && f.querySelector('#s-pass').value.length>=8;
+  function setConnected(user){
+    connectedUser=user||null;
+    var active=Boolean(connectedUser);
+    loginOptions.hidden=active;
+    connectedPanel.hidden=!active;
+    if(!active)return;
+    var login=connectedUser.login||connectedUser.email||"GitHub user";
+    document.getElementById("user-name").textContent=login;
+    document.getElementById("user-url").textContent=connectedUser.html_url||("GitHub ID "+(connectedUser.id||""));
+    document.getElementById("user-avatar").textContent=login.slice(0,2).toUpperCase();
+  }
+  async function request(path,options){
+    options=options||{};
+    var response=await fetch(api+path,Object.assign({},options,{
+      credentials:"include",
+      cache:"no-store",
+      headers:Object.assign({Accept:"application/json"},options.headers||{})
+    }));
+    var data={};
+    try{data=await response.json()}catch(_){}
+    if(!response.ok){
+      var error=new Error(data.error||"auth_request_failed");
+      error.status=response.status;
+      throw error;
+    }
+    return data;
+  }
+  async function refresh(){
+    setStatus("Đang kiểm tra dịch vụ xác thực…","");
+    githubButton.disabled=true;
+    patButton.disabled=true;
+    try{
+      var health=await request("/health");
+      if(!health.patConfigured)throw new Error("Auth backend chưa cấu hình D1 hoặc session secrets.");
+      var session=await request("/auth/session");
+      csrf=session.csrfToken||"";
+      if(session.connected){
+        var user=session.user||{};
+        try{user=await request("/api/github/user",{headers:{"X-Ocode-CSRF":csrf}})}catch(_){}
+        setConnected(Object.assign({},session.user||{},user));
+        setStatus("GitHub đã kết nối an toàn.","success");
+      }else{
+        setConnected(null);
+        if(health.oauthConfigured){
+          githubButton.disabled=false;
+          setStatus("Dịch vụ sẵn sàng. Bạn có thể đăng nhập bằng GitHub hoặc kết nối bằng token.","ready");
+        }else{
+          setStatus("GitHub OAuth chưa được cấu hình trên môi trường này. Bạn vẫn có thể kết nối bằng Personal Access Token.","ready");
+        }
+      }
+      patButton.disabled=false;
+    }catch(error){
+      setConnected(null);
+      setStatus("Không thể kết nối auth API ("+error.message+"). Trang này cần được chạy trên Cloudflare Pages có cấu hình Auth Function.","error");
+    }
+  }
+
+  githubButton.addEventListener("click",function(){
+    if(!githubButton.disabled)location.assign(api+"/auth/github");
+  });
+  document.getElementById("pat-form").addEventListener("submit",async function(event){
+    event.preventDefault();
+    var input=document.getElementById("pat-token");
+    var token=String(input.value||"").trim();
+    if(token.length<20||token.length>500)return;
+    patButton.disabled=true;
+    patButton.textContent="Verifying token…";
+    setStatus("Đang xác minh token trực tiếp với GitHub…","");
+    try{
+      var result=await request("/auth/pat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:token})});
+      input.value="";
+      csrf=result.csrfToken||"";
+      setConnected(result.user||null);
+      setStatus("Đã kết nối GitHub: "+(result.user&&result.user.login||"account"),"success");
+    }catch(error){
+      input.value="";
+      setStatus(error.status===401?"GitHub từ chối token. Hãy kiểm tra token và quyền truy cập.":"Không thể kết nối GitHub ("+error.message+").","error");
+    }finally{
+      patButton.disabled=false;
+      patButton.innerHTML='Connect account <span aria-hidden="true">→</span>';
+    }
+  });
+  document.getElementById("logout").addEventListener("click",async function(){
+    try{
+      await request("/auth/logout",{method:"POST",headers:{"X-Ocode-CSRF":csrf}});
+      csrf="";
+      setConnected(null);
+      setStatus("Đã đăng xuất khỏi phiên hiện tại.","success");
+    }catch(error){setStatus("Đăng xuất thất bại: "+error.message,"error")}
+  });
+  document.getElementById("disconnect").addEventListener("click",async function(){
+    if(!window.confirm("Xóa credential GitHub đã lưu ở backend và đăng xuất?"))return;
+    try{
+      await request("/auth/disconnect",{method:"POST",headers:{"X-Ocode-CSRF":csrf}});
+      csrf="";
+      setConnected(null);
+      setStatus("Đã xóa credential đã lưu và đăng xuất.","success");
+    }catch(error){setStatus("Không thể ngắt kết nối: "+error.message,"error")}
   });
 
-  document.getElementById('eye').addEventListener('click',function(){
-    var i=document.getElementById('s-pass');
-    i.type=i.type==='password'?'text':'password';
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.oauth'),function(b){
-    b.addEventListener('click',function(){
-      document.getElementById('msg').textContent='> '+b.getAttribute('data-p')+' OAuth — demo only.';
-    });
-  });
+  var query=new URLSearchParams(location.search);
+  if(query.has("auth")){
+    var result=query.get("auth");
+    if(result==="connected")setStatus("GitHub đã xác thực. Đang tải phiên…","success");
+    else if(result==="cancelled")setStatus("Bạn đã hủy đăng nhập GitHub.","ready");
+    history.replaceState(null,"",location.pathname+location.hash);
+  }
+  refresh();
 })();
 </script>
 </body>
